@@ -1,0 +1,491 @@
+import textwrap, os, json, random, html
+
+questions = [
+  {
+    "q": "During a street encounter, you intentionally step in front of a suspect and grab their arm to stop them from walking away. Under the Fourth Amendment, what best describes what just occurred?",
+    "choices": [
+      "A seizure, because the government intentionally terminated movement",
+      "Not a seizure unless the suspect is handcuffed",
+      "A seizure only if you had probable cause to arrest",
+      "A seizure only if you used a weapon"
+    ],
+    "answer": 0,
+    "explain": "A Fourth Amendment seizure occurs when the government terminates movement by means intentionally applied."
+  },
+  {
+    "q": "Which Supreme Court case established that excessive-force claims by law enforcement are evaluated under the Fourth Amendment's \"objective reasonableness\" standard?",
+    "choices": [
+      "Terry v. Ohio",
+      "Graham v. Connor",
+      "Tennessee v. Garner",
+      "Scott v. Harris"
+    ],
+    "answer": 1,
+    "explain": "Graham v. Connor is the controlling framework for objective reasonableness in use-of-force claims."
+  },
+  {
+    "q": "You stop a person based on reasonable suspicion of a theft and conduct a brief pat-down for weapons due to safety concerns. Which case most directly supports this type of seizure absent probable cause?",
+    "choices": [
+      "Terry v. Ohio",
+      "Graham v. Connor",
+      "Tennessee v. Garner",
+      "Forrett v. Richardson"
+    ],
+    "answer": 0,
+    "explain": "Terry permits brief seizures and limited frisks based on reasonable suspicion when reasonable for officer safety."
+  },
+  {
+    "q": "Under Graham, which set of factors is used to evaluate reasonableness of force at the moment it was applied?",
+    "choices": [
+      "Severity, Immediacy, Resistance, Fleeing (SIRF)",
+      "Opportunity, Means, Intent, Ability (OMIA)",
+      "Intent, Motive, Outcome, Harm",
+      "Rank, Tenure, Assignment, Experience"
+    ],
+    "answer": 0,
+    "explain": "Your notes summarize the Graham factors as SIRF: Severity, Immediacy, Resistance, Fleeing."
+  },
+  {
+    "q": "In Tennessee v. Garner, when may an officer use deadly force to stop a fleeing suspect?",
+    "choices": [
+      "Whenever the suspect flees after any felony arrest is attempted",
+      "Only when the officer has probable cause the suspect poses a significant threat of death or serious bodily injury",
+      "Whenever a warning is given, regardless of threat level",
+      "Only after all alternative tactics have been exhausted"
+    ],
+    "answer": 1,
+    "explain": "Garner limits deadly force against fleeing suspects to situations involving significant threat of death/SBI (and warn if feasible)."
+  },
+  {
+    "q": "Scott v. Harris is most important in your training because it:",
+    "choices": [
+      "Requires officers to exhaust every alternative before using deadly force",
+      "Prohibits deadly force in vehicle pursuits",
+      "Affirms that Graham reasonableness governs use of force, including deadly force, and balances the threat to the public",
+      "Eliminates the need to warn a suspect before using deadly force"
+    ],
+    "answer": 2,
+    "explain": "Scott ties the deadly-force analysis back to Graham's reasonableness and balances the suspect’s rights against danger to others."
+  },
+  {
+    "q": "Which statement best matches Forrett v. Richardson as taught in your notes?",
+    "choices": [
+      "Officers must always try non-lethal options first",
+      "The Fourth Amendment does not require officers to exhaust every alternative before using justifiable deadly force",
+      "Deadly force is allowed only when the suspect is facing the officer",
+      "Officers must read Miranda before any use of force"
+    ],
+    "answer": 1,
+    "explain": "Forrett stands for the idea that officers don't have to exhaust every alternative before justified deadly force."
+  },
+  {
+    "q": "Under your USCP policy notes, the two legitimate reasons for using force are to:",
+    "choices": [
+      "Punish offenders and deter future crimes",
+      "Gain control and defend yourself/others",
+      "Search for evidence and seize contraband",
+      "Maintain public image and prevent complaints"
+    ],
+    "answer": 1,
+    "explain": "Your notes: (1) gain control of the subject(s) and (2) defend yourself and others."
+  },
+  {
+    "q": "Which phrase best captures the \"objective reasonableness\" perspective from Graham?",
+    "choices": [
+      "From the perspective of a reasonable officer on scene at the moment, without 20/20 hindsight",
+      "From the perspective of the victim after the incident, with full video review",
+      "From the officer's personal intent and feelings during the event",
+      "From the prosecutor's opinion of the best tactic available"
+    ],
+    "answer": 0,
+    "explain": "Objective reasonableness is judged from a reasonable officer’s viewpoint at the time, not with hindsight."
+  },
+  {
+    "q": "USCP Policy Directive 1020.004 generally allows employees to use:",
+    "choices": [
+      "Any force necessary to win the encounter",
+      "Only the level of force that reasonably appears necessary to accomplish lawful objectives while protecting life",
+      "Force only after a supervisor arrives",
+      "Force only when a felony is committed"
+    ],
+    "answer": 1,
+    "explain": "Policy emphasizes only that level of force that reasonably appears necessary for lawful objectives and protection of life."
+  },
+  {
+    "q": "Under your notes, \"lethal force\" means:",
+    "choices": [
+      "Any force that causes pain",
+      "Force reasonably likely to cause death or serious physical injury",
+      "Any use of OC spray or baton",
+      "Any force that results in handcuffing"
+    ],
+    "answer": 1,
+    "explain": "Lethal force is force reasonably likely to cause death or serious physical injury."
+  },
+  {
+    "q": "Under the USCP five levels of force, which option is listed first (lowest level)?",
+    "choices": [
+      "Compliance techniques",
+      "Defense tactics",
+      "Cooperative controls",
+      "Lethal force"
+    ],
+    "answer": 2,
+    "explain": "Cooperative controls include presence, verbal commands, and restraint applications."
+  },
+  {
+    "q": "A subject goes limp, refuses to stand, and shows indifference to commands. Under your notes, this is best classified as:",
+    "choices": [
+      "Passive resistance",
+      "Active physical resistance",
+      "Bodily harm level",
+      "Serious physical injury level"
+    ],
+    "answer": 0,
+    "explain": "Passive resistance includes low-level noncompliance such as going limp and indifference."
+  },
+  {
+    "q": "A subject begins physically struggling, pulling away, and fighting your control holds. Under your notes, this is best classified as:",
+    "choices": [
+      "Passive resistance",
+      "Active physical resistance",
+      "Cooperative control",
+      "A consensual contact"
+    ],
+    "answer": 1,
+    "explain": "Active physical resistance includes struggling/fighting and physical defiance."
+  },
+  {
+    "q": "Which of the following is explicitly prohibited by the USCP use-of-force policy you provided?",
+    "choices": [
+      "Giving a warning when feasible",
+      "Warning shots",
+      "Using OC on an actively resistant subject",
+      "Requesting medical evaluation after force"
+    ],
+    "answer": 1,
+    "explain": "Your notes: warning shots are prohibited."
+  },
+  {
+    "q": "An officer points their firearm at an aggressive dog but does not fire. Under your notes, what reporting form is required (assuming this is reportable force)?",
+    "choices": [
+      "CP-315 Use of Force Report",
+      "CP-536 Complaint Report",
+      "PD-252 Supplementary Report only",
+      "No reporting is required if no shots are fired"
+    ],
+    "answer": 0,
+    "explain": "Drawing/pointing a weapon (including a firearm) at an individual or animal requires a CP-315 per your notes."
+  },
+  {
+    "q": "Which situation requires an immediate verbal report to a supervisor under your notes?",
+    "choices": [
+      "You give verbal commands and the subject complies",
+      "You apply weaponless physical force and the subject alleges injury",
+      "You take a written witness statement",
+      "You run a WALES name check with negative results"
+    ],
+    "answer": 1,
+    "explain": "Weaponless physical force resulting in or alleged to result in injury/death requires immediate verbal report."
+  },
+  {
+    "q": "Your policy notes require CP-315 reports to be completed:",
+    "choices": [
+      "Within 7 days of the incident",
+      "Before the end of the officer’s tour of duty",
+      "Only if the supervisor requests it",
+      "Only when lethal force is used"
+    ],
+    "answer": 1,
+    "explain": "Reports are completed prior to the end of the officer’s tour of duty and forwarded per procedure."
+  },
+  {
+    "q": "Which of the following is considered \"less-lethal\" in your notes?",
+    "choices": [
+      "Discharge of a firearm",
+      "Empty-hand techniques, OC, and ASP baton",
+      "Any force causing a fracture",
+      "Any force used during a stop"
+    ],
+    "answer": 1,
+    "explain": "Your notes state empty-hand techniques, chemical sprays, and ASP baton are less-lethal techniques."
+  },
+  {
+    "q": "Under your deadly-force guidance, when practical an officer should:",
+    "choices": [
+      "Always wait for a supervisor before acting",
+      "Identify as police and warn of imminent deadly force",
+      "Only warn after firing",
+      "Never warn because it increases risk"
+    ],
+    "answer": 1,
+    "explain": "Your notes: when practical/feasible, identify and warn before employing lethal force."
+  },
+  {
+    "q": "A detainee is sprayed with OC, appears exhausted, and is kept prone for an extended time. Which concept should you be most alert to from your notes?",
+    "choices": [
+      "Positional asphyxia risk",
+      "Bench warrant expiration",
+      "Show-up identification rules",
+      "NLETS switching station procedure"
+    ],
+    "answer": 0,
+    "explain": "OC exposure, prone positioning, exhaustion are risk factors for positional asphyxia."
+  },
+  {
+    "q": "If you suspect positional asphyxia, your notes say you should first:",
+    "choices": [
+      "Continue questioning to document the event",
+      "Request an ambulance immediately and ensure hospital transport",
+      "Delay medical care until processing is completed",
+      "Only notify a supervisor if the subject loses consciousness"
+    ],
+    "answer": 1,
+    "explain": "Request EMS immediately, ensure hospital transport, and complete required documentation."
+  },
+  {
+    "q": "Qualified immunity analysis in your notes begins by asking whether:",
+    "choices": [
+      "The suspect committed a felony",
+      "The plaintiff’s constitutional rights were violated and whether the law was clearly established",
+      "The officer followed department policy perfectly",
+      "A supervisor approved the officer’s actions"
+    ],
+    "answer": 1,
+    "explain": "Your notes: rights violation? clearly established law? and whether there was a seizure are key steps."
+  },
+  {
+    "q": "Which is the best example of objective (not subjective) articulation in a UOF report?",
+    "choices": [
+      "\"He was suspicious.\"",
+      "\"I felt like he might do something.\"",
+      "\"I observed him clench his fists and repeatedly glance at my duty weapon.\"",
+      "\"He seemed like a bad guy.\""
+    ],
+    "answer": 2,
+    "explain": "Objective articulation uses observable facts and action verbs (I saw/I heard), not beliefs or labels."
+  },
+  {
+    "q": "In SOP AC 00-34, the purpose of the preliminary investigation is primarily to:",
+    "choices": [
+      "Gather information through basic fact gathering and procedures to help identify/apprehend suspects",
+      "Collect all physical evidence personally before CSS arrives",
+      "Wait for CIS on every call before taking action",
+      "Avoid documenting witness statements until later"
+    ],
+    "answer": 0,
+    "explain": "Your notes emphasize preliminary investigation gathers information and supports identifying/apprehending suspects."
+  },
+  {
+    "q": "According to your notes, the responsibility for establishing a crime scene rests with:",
+    "choices": [
+      "Crime Scene Search Officers (CSS) only",
+      "The first sworn member on scene",
+      "The Watch Commander",
+      "Any civilian witness willing to help"
+    ],
+    "answer": 1,
+    "explain": "First sworn member on scene is responsible for establishing and safeguarding the crime scene."
+  },
+  {
+    "q": "A \"flash lookout\" should be broadcast:",
+    "choices": [
+      "Only after the full investigation is completed",
+      "As immediate suspect info is obtained, prioritized, and announced within 10 minutes of arrival per policy",
+      "Only if CIS requests it",
+      "Only in felony cases and never for misdemeanors"
+    ],
+    "answer": 1,
+    "explain": "Your notes: flash lookout is immediate priority information and will be announced within 10 minutes of arrival."
+  },
+  {
+    "q": "Which statement about show-up identifications matches your notes?",
+    "choices": [
+      "Show-ups can be done at any time as long as the suspect is in handcuffs",
+      "Show-ups should occur within 2 hours and reasonably proximate to the scene, with victim/witness viewing separately",
+      "Officers should coach the witness on what to say to speed the process",
+      "The detainee must be dressed to match the lookout description before viewing"
+    ],
+    "answer": 1,
+    "explain": "Your notes: within 2 hours and proximate; neutrality; separate witnesses; do not change appearance."
+  },
+  {
+    "q": "During a show-up, which action is NOT allowed under your notes?",
+    "choices": [
+      "Keeping the detainee neutral and facing the witness",
+      "Preventing the detainee from identifying the witness",
+      "Adding or removing clothing to make the detainee match the lookout",
+      "Recording spontaneous witness exclamations verbatim"
+    ],
+    "answer": 2,
+    "explain": "Appearance cannot be changed to match the lookout; clothing cannot be removed or added for the show-up."
+  },
+  {
+    "q": "If a show-up results in a negative ID and no other reasonable suspicion exists, your notes require that the detainee:",
+    "choices": [
+      "Be transported for a photo lineup immediately",
+      "Remain detained until a supervisor arrives",
+      "Be released because reasonable suspicion has dissipated",
+      "Be arrested on a bench warrant charge automatically"
+    ],
+    "answer": 2,
+    "explain": "Without reasonable suspicion, the subject cannot be further detained and must be released absent other grounds."
+  },
+  {
+    "q": "Photo lineups in your notes require the detainee’s photograph be grouped with:",
+    "choices": [
+      "Two other photographs (total 3)",
+      "Five other photographs (total 6)",
+      "Eight other photographs (total 9)",
+      "Ten other photographs (total 11)"
+    ],
+    "answer": 2,
+    "explain": "Your notes: group with eight other photos for a total of nine."
+  },
+  {
+    "q": "The police notebook guidance in your notes emphasizes that notes should be:",
+    "choices": [
+      "Written from memory at end of shift to avoid distractions",
+      "Contemporaneous, legible, and able to be explained in court",
+      "Destroyed after reports are written to avoid disclosure",
+      "Only include opinions, not details, to save time"
+    ],
+    "answer": 1,
+    "explain": "Notes should be contemporaneous, neat/legible, and may be used in court and examined by defense."
+  },
+  {
+    "q": "WALES is best described in your notes as:",
+    "choices": [
+      "A national FBI system of 13 hot files",
+      "USCP’s home system administered by MPD that is automatically checked nationally by NCIC",
+      "A private database used for public background checks",
+      "A system located in Phoenix that only handles vehicle registrations"
+    ],
+    "answer": 1,
+    "explain": "WALES is the home system, administered by MPD, with national checks via NCIC."
+  },
+  {
+    "q": "NCIC is administered by:",
+    "choices": [
+      "MPD",
+      "The U.S. Marshals Service",
+      "The FBI",
+      "NLETS"
+    ],
+    "answer": 2,
+    "explain": "Your notes: NCIC is administered by the FBI."
+  },
+  {
+    "q": "NLETS is described in your notes as:",
+    "choices": [
+      "A switching/message system that links agencies nationwide for exchanging critical info",
+      "A DC-only warrant database",
+      "A system used only for Capitol Building credentials",
+      "A court-run system for bench warrant issuance"
+    ],
+    "answer": 0,
+    "explain": "NLETS is a not-for-profit message switching system linking state/local/federal agencies."
+  },
+  {
+    "q": "For a pedestrian stop (not a traffic stop), your notes say you should typically run:",
+    "choices": [
+      "A permit check only",
+      "A name check only",
+      "A VIN check only",
+      "No checks of any kind"
+    ],
+    "answer": 1,
+    "explain": "License status is irrelevant for pedestrian stops; run a name check."
+  },
+  {
+    "q": "A WALES/NCIC \"hit\" requires which three steps before arrest/seizure can be made?",
+    "choices": [
+      "Check, Detain, Transport",
+      "Verify, Confirm, Locate",
+      "Stop, Frisk, Identify",
+      "Search, Seize, Inventory"
+    ],
+    "answer": 1,
+    "explain": "Your notes: all hits go through Verify, Confirm, Locate."
+  },
+  {
+    "q": "In the context of a WALES/NCIC hit, \"confirm\" means:",
+    "choices": [
+      "Asking the witness if they are sure",
+      "Contacting the originating agency to confirm validity and extradition before arrest/seizure",
+      "Printing the return and placing it in your notebook",
+      "Entering the locate message after release"
+    ],
+    "answer": 1,
+    "explain": "Confirmation is done with the originating agency (ORI) before arrest/seizure and includes extradition."
+  },
+  {
+    "q": "A bench warrant is generally issued for a person who:",
+    "choices": [
+      "Commits a felony in the officer’s presence",
+      "Fails to appear for a required court hearing",
+      "Refuses a name check on a traffic stop",
+      "Is identified in a photo lineup"
+    ],
+    "answer": 1,
+    "explain": "Bench warrants are issued by a judge for failure to appear (FTA) for hearings, arraignment, etc."
+  },
+  {
+    "q": "Under your jurisdiction notes (Directive 1010.002), USCP maintains primary jurisdiction within:",
+    "choices": [
+      "All of Washington DC",
+      "U.S. Capitol Buildings and Grounds, including non-contiguous portions",
+      "Only the Capitol building interior, not the grounds",
+      "Only the Extended Jurisdiction Zone (EJZ)"
+    ],
+    "answer": 1,
+    "explain": "Your notes: primary jurisdiction is the Capitol Buildings and Grounds, including non-contiguous portions."
+  },
+  {
+    "q": "Under your notes, the Extended Jurisdiction Zone (EJZ) exists primarily so officers can:",
+    "choices": [
+      "Broaden patrol areas at will",
+      "Move between non-contiguous buildings/grounds on assigned security checks",
+      "Replace MPD as the primary 911 responder",
+      "Conduct all felony investigations citywide"
+    ],
+    "answer": 1,
+    "explain": "EJZ supports movement between non-contiguous sites; notes say officers should not use EJZ to broaden patrol."
+  },
+  {
+    "q": "Which statement about concurrent jurisdiction matches your notes?",
+    "choices": [
+      "USCP has no overlapping authority with any agency",
+      "Concurrent jurisdiction means overlapping authority shared with other agencies (e.g., MPD, Supreme Court Police, US Park Police)",
+      "Concurrent jurisdiction applies only to civil cases",
+      "Concurrent jurisdiction means USCP loses arrest authority"
+    ],
+    "answer": 1,
+    "explain": "Your notes define concurrent as overlapping jurisdiction and list MPD, Supreme Court Police, and U.S. Park Police."
+  },
+  {
+    "q": "Under your arrest authority notes, within primary jurisdiction an officer may arrest with probable cause for:",
+    "choices": [
+      "Felonies in or out of presence; probable cause misdemeanors in or out of presence; misdemeanors in presence",
+      "Misdemeanors only if witnessed by two officers",
+      "Only felonies that occur inside a building, not on grounds",
+      "Only crimes reported by a Member of Congress"
+    ],
+    "answer": 0,
+    "explain": "Your notes list full arrest authority in primary jurisdiction for felonies and PC misdemeanors in/out of presence; misdemeanors in presence."
+  },
+  {
+    "q": "If you encounter a person who appears deaf/hard of hearing and Miranda is needed, your notes indicate Miranda warnings should be given:",
+    "choices": [
+      "Immediately, using simple hand gestures only",
+      "Only after a qualified interpreter is present to ensure effective communication",
+      "Only after the suspect signs a waiver without explanation",
+      "Never, because Miranda does not apply to hearing-impaired suspects"
+    ],
+    "answer": 1,
+    "explain": "Your notes: Miranda warnings will not be given until a qualified interpreter is present."
+  }
+]
+
+# Ensure 40 questions
+len(questions)
